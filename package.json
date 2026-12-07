@@ -1,0 +1,10 @@
+{
+  "name": "utile-storefront",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "UTILE — curated dropshipping storefront (front-end build with WooCommerce-ready data layer)",
+  "scripts": {
+    "start": "python3 -m http.server 8080 --bind 0.0.0.0"
+  }
+}

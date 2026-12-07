@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /?cart
+Disallow: /checkout
+
+# Hash-routed commerce views (#/checkout, #/cart) are client-side only
+# and should not be indexed. Product and collection pages are indexed
+# through their canonical routes.
+
+Sitemap: /sitemap.xml

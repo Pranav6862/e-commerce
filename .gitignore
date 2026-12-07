@@ -1,0 +1,6 @@
+.cache/
+.local/
+.npm/
+.arena/
+node_modules/
+.ssh/
