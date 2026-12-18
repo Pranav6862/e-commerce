@@ -6,7 +6,10 @@ import { store } from '../core/store.js';
 import { PRODUCTS, productsByCat } from '../data/products.js';
 import { CATEGORIES, JOURNAL } from '../data/site.js';
 import { productCard, icon } from '../core/ui.js';
-import { kinetic, revealAll, manifestoScrub, pinHorizontal, initMarquee } from '../fx/effects.js';
+import {
+  revealAll, manifestoScrub, pinHorizontal,
+  depthWalkthrough, categoryLayers,
+} from '../fx/effects.js';
 import { onCleanup } from '../core/router.js';
 import { gsap, ScrollTrigger } from '../core/gsap.js';
 
@@ -17,9 +20,8 @@ const catImages = {
 };
 
 const MANIFESTO = [
-  'We', 'keep', 'the', 'catalogue', 'small', '—', 'so', 'every', 'object',
-  'has', 'to', 'earn', 'its', 'place.', 'Demand', 'data', 'opens', 'the',
-  'door;', 'a', 'two-week', 'home', 'trial', 'decides', 'who', 'stays.',
+  'Fewer', 'things,', 'more', 'thought.', 'Explore', 'a', 'small', 'collection',
+  'of', 'objects', 'for', 'the', 'rhythms', 'of', 'everyday', 'life.'
 ];
 
 export function render() {
@@ -53,43 +55,29 @@ export function render() {
     html: `
     <div data-title="">
       <section class="hero" id="hero">
-        <div class="hero-canvas" id="heroCanvas"></div>
+        <div class="hero-atmosphere" aria-hidden="true"></div>
+        <div class="hero-canvas" id="heroCanvas" aria-hidden="true"><div class="hero-art"></div></div>
         <div class="hero-inner">
-          <span class="eyebrow">Curated objects · Est. 2026</span>
-          <h1 class="hero-title" data-kinetic>Useful things, chosen with intent.</h1>
-          <p class="hero-sub">A small catalogue of kitchen, home and carry objects — each one tested in a real home for two weeks before it earns a listing.</p>
+          <h1 class="hero-title">Useful things, chosen with intent.</h1>
+          <p class="hero-sub">Thoughtful objects for the kitchen, home and everyday life. A small collection, with room to discover.</p>
           <div class="hero-ctas">
-            <a class="btn btn-primary magnetic" data-magnetic="0.3" href="#/shop" data-link>Shop the collection ${icon('arrow')}</a>
-            <a class="btn btn-ghost magnetic" data-magnetic="0.3" href="#/about" data-link>Our standard</a>
+            <a class="btn btn-primary magnetic" data-magnetic="0.2" href="#/shop" data-link>Shop all objects</a>
           </div>
         </div>
-        <div class="hero-meta">
-          <span><strong>${freeShip}</strong> free shipping over</span>
-          <span><strong>14-day</strong> returns</span>
-          <span><strong>6-month</strong> warranty</span>
-        </div>
-        <div class="scroll-cue"><span>Scroll</span><span class="cue-line"></span></div>
+        <div class="hero-bottom"><nav class="hero-categories" aria-label="Shop by category"><a href="#/shop?cat=kitchen" data-link>Kitchen</a><a href="#/shop?cat=home" data-link>Home & cleaning</a><a href="#/shop?cat=tech" data-link>Electronics</a></nav><span class="hero-scroll">Scroll to explore</span></div>
       </section>
-
-      <div class="marquee" aria-hidden="true">
-        <div class="marquee-track">
-          <span class="marquee-item">Tested before listed</span>
-          <span class="marquee-item">Ships from vetted suppliers</span>
-          <span class="marquee-item">14-day returns</span>
-          <span class="marquee-item">6-month warranty</span>
-          <span class="marquee-item">Free shipping over ${freeShip}</span>
-        </div>
-      </div>
+      <div class="archive-bridge" aria-hidden="true"><span>Useful in everyday life</span></div>
 
       <section class="manifesto section">
         <div class="container">
-          <span class="eyebrow">The standard</span>
-          <p class="manifesto-text" id="manifestoText">${MANIFESTO.map((w) => `<span class="word">${w}</span>`).join(' ')}</p>
-          <div class="manifesto-foot">
-            <div class="manifesto-stat"><span class="num" data-count="9">0</span><span class="lbl">Objects in the first catalogue</span></div>
-            <div class="manifesto-stat"><span class="num" data-count="3">0</span><span class="lbl">Categories, nothing random</span></div>
-            <div class="manifesto-stat"><span class="num" data-count="2">0</span><span class="lbl">Weeks of home trials per product</span></div>
-            <div class="manifesto-stat"><span class="num" data-count="0">0</span><span class="lbl">Invented claims, ever</span></div>
+          <div class="manifesto-stage">
+            <span class="eyebrow">The standard</span>
+            <p class="manifesto-text" id="manifestoText">${MANIFESTO.map((w) => `<span class="word">${w}</span>`).join(' ')}</p>
+            <div class="manifesto-foot">
+              <div class="manifesto-stat"><span class="num" data-count="9">0</span><span class="lbl">Objects in the first catalogue</span></div>
+              <div class="manifesto-stat"><span class="num" data-count="3">0</span><span class="lbl">Categories, nothing random</span></div>
+
+            </div>
           </div>
         </div>
       </section>
@@ -98,26 +86,12 @@ export function render() {
         <div class="container">
           <div class="section-head">
             <div>
-              <span class="eyebrow">Categories</span>
-              <h2>Three rooms of the same idea.</h2>
+              <h2>Explore by category.</h2>
             </div>
             <a class="btn btn-ghost" href="#/shop" data-link>All objects ${icon('arrow')}</a>
           </div>
           <div class="cat-grid">${cats}</div>
         </div>
-      </section>
-
-      <section class="featured" id="featured">
-        <div class="container">
-          <div class="featured-head">
-            <div>
-              <span class="eyebrow">The collection</span>
-              <h2>Nine objects. No filler.</h2>
-            </div>
-            <span class="featured-hint">Scroll to walk through ${icon('arrow')}</span>
-          </div>
-        </div>
-        <div class="hscroll" id="featuredTrack">${cards}</div>
       </section>
 
       <section class="section">
@@ -131,6 +105,22 @@ export function render() {
           </div>
           <div class="journal-grid">${journal}</div>
         </div>
+      </section>
+
+      <section class="featured finale" id="featured">
+        <div class="container">
+          <div class="featured-head">
+            <div>
+              <span class="eyebrow">The collection</span>
+              <h2>Nine objects. No filler.</h2>
+            </div>
+            <div class="featured-actions">
+              <span class="featured-hint">Scroll to walk through ${icon('arrow')}</span>
+              <a class="btn btn-ghost" href="#/shop" data-link>Shop all nine ${icon('arrow')}</a>
+            </div>
+          </div>
+        </div>
+        <div class="hscroll" id="featuredTrack">${cards}</div>
       </section>
 
       <section class="newsletter">
@@ -153,27 +143,25 @@ export function render() {
         const { initHero } = await import('../fx/hero3d.js');
         heroApi = initHero(canvasWrap);
       } catch {
-        canvasWrap.innerHTML = '<div class="hero-fallback"></div>';
+        // The still artwork remains visible if interaction cannot initialise.
       }
       onCleanup(() => heroApi.dispose());
 
-      // Kinetic headline (with italic accent on "chosen")
-      const title = el.querySelector('[data-kinetic]');
-      kinetic(title);
-      const chosenKw = [...title.querySelectorAll('.kw')].find((k) => k.textContent.trim() === 'chosen');
-      if (chosenKw) chosenKw.querySelector('.kw-in').innerHTML = '<em class="ital">chosen</em>';
+      // One restrained entrance; essential content remains visible without animation.
+      if (!reduced() && window.gsap) {
+        const intro = gsap.fromTo(hero.querySelector('.hero-inner'),
+          { y: 16 }, { y: 0, duration: .65, ease: 'power3.out' });
+        onCleanup(() => intro.kill());
+      }
 
-      // Hero intro choreography
-      gsap.fromTo('.hero-inner .eyebrow', { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.9, delay: 0.15, ease: 'power3.out' });
-      gsap.fromTo('.hero-sub', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.9, delay: 0.55, ease: 'power3.out' });
-      gsap.fromTo('.hero-ctas', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.9, delay: 0.7, ease: 'power3.out' });
-      gsap.fromTo('.hero-meta', { opacity: 0 }, { opacity: 1, duration: 1, delay: 1 });
-
-      // Push-through fade as hero exits
-      gsap.to(hero.querySelector('.hero-inner'), {
-        opacity: 0, y: -40, ease: 'none',
-        scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom 45%', scrub: true },
-      });
+      // The gallery and typography leave at different speeds, revealing the archive below.
+      if (!reduced()) {
+        const transition = gsap.timeline({ scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
+        transition.to(hero.querySelector('.hero-inner'), { yPercent: -8, ease: 'none' }, 0)
+          .to(hero.querySelector('.hero-canvas'), { yPercent: 12, scale: 1.08, opacity: .3, ease: 'none' }, 0)
+          .fromTo(el.querySelector('.archive-bridge'), { clipPath: 'inset(45% 0 0 0)' }, { clipPath: 'inset(0% 0 0 0)', ease: 'none' }, .15);
+        onCleanup(() => { transition.scrollTrigger?.kill(); transition.kill(); });
+      }
 
       manifestoScrub(el.querySelector('#manifestoText'));
       el.querySelectorAll('[data-count]').forEach((n) => {
@@ -188,8 +176,16 @@ export function render() {
       });
 
       revealAll(el);
-      initMarquee(el.querySelector('.marquee-track'));
+
+
+      /* Collection walkthrough: pinned horizontal scroll + depth */
       pinHorizontal(el.querySelector('#featured'), el.querySelector('#featuredTrack'));
+      const depth = depthWalkthrough(el.querySelector('#featuredTrack'));
+      onCleanup(() => depth.destroy());
+
+      /* Categories: parallax layers + 3D tilt */
+      const cats = categoryLayers(el.querySelector('.cat-grid'));
+      onCleanup(() => cats.destroy());
 
       el.querySelector('#newsletterForm').addEventListener('submit', (e) => {
         e.preventDefault();
